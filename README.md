@@ -1,4 +1,4 @@
-# Mini Cinema - Sistem Pemesanan Tiket Bioskop
+# Rental Kamera - Sistem Pencatatan Penyewaan Kamera
 
 Final Project Algorithm and Programming (C)
 
@@ -6,93 +6,107 @@ Final Project Algorithm and Programming (C)
 
 | Nama | Bagian |
 |------|--------|
-| RAFFY RESHAINA PASHA | Struct + Array of struct (Create & Read) |
-| MARIA ANGELINA SOLO | File processing |
-| AKBAR FIRMANSYAH | Sorting + Searching |
-| BENAYA SEGAH SUPARDI | Update + Delete, integrasi |
+| Raffy Reshaina Pasha | Struct + Array of struct (Create & Read) |
+| Maria Angelina Solo | File processing |
+| Akbar Firmansyah | Sorting + Searching |
+| Benaya Segah Supardi | Update + Delete, integrasi |
 
 ## Deskripsi Program
 
-Program konsol untuk mengelola pemesanan tiket bioskop. Pengguna dapat menambah,
-melihat, mengubah, dan menghapus data booking, mengurutkan dan mencari data, serta
-menyimpan data ke file agar tidak hilang saat program ditutup.
+Program konsol untuk mencatat penyewaan kamera. Pengguna dapat menambah, melihat,
+mengubah, dan menghapus data penyewaan, mengurutkan berdasarkan total biaya, mencari
+berdasarkan nama penyewa, serta menyimpan data ke file agar tidak hilang saat program
+ditutup. Program juga mencegah kamera yang masih disewa untuk disewakan lagi.
 
 ## Fitur dan Penerapan Materi
 
 | Syarat | Penerapan | Fungsi |
 |--------|-----------|--------|
-| Struct | `struct Booking` | - |
-| Array of struct | `struct Booking data[MAX]` | `tambahBooking`, `tampilBooking` |
+| Struct | `struct Rental` | - |
+| Array of struct | `struct Rental data[MAX]` | `tambahRental`, `tampilRental` |
 | File processing | Simpan dan baca `data.txt` | `simpanFile`, `bacaFile` |
-| Sorting | (isi metode, mis. bubble sort) | `urutkanHarga` |
-| Searching | (isi metode, mis. sequential search) | `cariNama` |
-| CRUD | Create, Read, Update, Delete | `tambahBooking`, `tampilBooking`, `ubahBooking`, `hapusBooking` |
+| Sorting | (isi metode, mis. bubble sort) | `urutkanTotal` |
+| Searching | (isi metode, mis. sequential search) | `cariPenyewa` |
+| CRUD | Create, Read, Update, Delete | `tambahRental`, `tampilRental`, `ubahRental`, `hapusRental` |
 
 ## Penjelasan Struct dan Array of Struct
 
 ### Struct
 
-Struct `Booking` mengelompokkan data satu pemesanan menjadi satu tipe data:
+Struct `Rental` mengelompokkan data satu transaksi penyewaan menjadi satu tipe data:
 
 ```c
-struct Booking {
+struct Rental {
     int id;
-    char nama[50];
-    char film[50];
-    int kursi;
-    int harga;
+    char penyewa[50];
+    char kamera[50];
+    int hari;
+    int hargaPerHari;
+    int total;
+    int status;
 };
 ```
 
 | Field | Tipe | Keterangan |
 |-------|------|------------|
-| `id` | int | ID otomatis, bertambah tiap booking baru |
-| `nama` | char[50] | Nama pemesan |
-| `film` | char[50] | Judul film |
-| `kursi` | int | Nomor kursi |
-| `harga` | int | Harga tiket |
+| `id` | int | ID otomatis, bertambah tiap penyewaan baru |
+| `penyewa` | char[50] | Nama penyewa |
+| `kamera` | char[50] | Nama kamera yang disewa |
+| `hari` | int | Lama sewa (hari) |
+| `hargaPerHari` | int | Harga sewa per hari |
+| `total` | int | Total biaya, dihitung otomatis (`hari * hargaPerHari`) |
+| `status` | int | 1 = sedang disewa, 0 = sudah dikembalikan |
 
 ### Array of Struct
 
 ```c
-struct Booking data[MAX];
+struct Rental data[MAX];
 int jumlah = 0;
 int idBerikut = 1;
 ```
 
-- `data[MAX]` menyimpan hingga `MAX` (100) booking.
+- `data[MAX]` menyimpan hingga `MAX` (100) transaksi.
 - `jumlah` menandai banyaknya data yang terpakai, sehingga data baru masuk ke `data[jumlah]`.
-- `idBerikut` menyimpan ID untuk booking berikutnya.
+- `idBerikut` menyimpan ID untuk transaksi berikutnya.
 
-### Create (`tambahBooking`)
+### Create (`tambahRental`)
 
 1. Cek apakah array sudah penuh (`jumlah >= MAX`).
-2. Input nama, film, dan nomor kursi.
-3. Cek apakah kursi pada film yang sama sudah dipesan (loop + `strcmp`). Jika sudah, data ditolak.
-4. Input harga, isi `id`, lalu `jumlah` bertambah satu.
+2. Input nama penyewa dan nama kamera.
+3. Cek apakah kamera yang sama masih berstatus disewa (loop + `strcmp`). Jika ya, data ditolak.
+4. Input lama sewa dan harga per hari, lalu `total` dihitung otomatis.
+5. Isi `status = 1` dan `id`, lalu `jumlah` bertambah satu.
 
-### Read (`tampilBooking`)
+### Read (`tampilRental`)
 
 Menampilkan seluruh isi `data[0]` sampai `data[jumlah - 1]` dalam bentuk tabel
-menggunakan perulangan `for`.
+menggunakan perulangan `for`. Kolom status ditampilkan sebagai "Disewa" atau "Kembali".
 
 ## Cara Menjalankan
 
 ```bash
-gcc main.c -o cinema
-./cinema
+gcc main.c -o rental
+./rental
 ```
 
 ## Alur Menu
 
 ```
-1. Tambah booking
-2. Lihat semua booking
-3. Ubah booking
-4. Hapus booking
-5. Urutkan berdasarkan harga
-6. Cari berdasarkan nama
+1. Tambah penyewaan
+2. Lihat semua penyewaan
+3. Ubah penyewaan
+4. Hapus penyewaan
+5. Urutkan berdasarkan total biaya
+6. Cari berdasarkan nama penyewa
 0. Simpan dan keluar
+```
+
+## Format File data.txt
+
+Satu baris per transaksi, dipisahkan spasi:
+
+```
+id penyewa kamera hari hargaPerHari total status
 ```
 
 ## Kontribusi
