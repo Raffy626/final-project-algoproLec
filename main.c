@@ -2,64 +2,66 @@
 #include <string.h>
 #define MAX 100
 
-struct Booking {
+struct Rental {
     int id;
-    char nama[50];
-    char film[50];
-    int kursi;
-    int harga;
+    char penyewa[50];
+    char kamera[50];
+    int hari;
+    int hargaPerHari;
+    int total;
+    int status;
 };
 
-struct Booking data[MAX];
+struct Rental data[MAX];
 int jumlah = 0;
 int idBerikut = 1;
 
-void tambahBooking();
-void tampilBooking();
+void tambahRental();
+void tampilRental();
 void simpanFile();
 void bacaFile();
-void urutkanHarga();
-void cariNama();
-void ubahBooking();
-void hapusBooking();
+void urutkanTotal();
+void cariPenyewa();
+void ubahRental();
+void hapusRental();
 
-void tambahBooking() {
+void tambahRental() {
     int i;
-    int kursiBaru;
-    char filmBaru[50];
+    char kameraBaru[50];
 
     if (jumlah >= MAX) {
         printf("Data penuh!\n");
         return;
     }
 
-    printf("Nama pemesan : ");
-    scanf("%s", data[jumlah].nama);
-    printf("Judul film   : ");
-    scanf("%s", filmBaru);
-    printf("Nomor kursi  : ");
-    scanf("%d", &kursiBaru);
+    printf("Nama penyewa      : ");
+    scanf("%s", data[jumlah].penyewa);
+    printf("Nama kamera       : ");
+    scanf("%s", kameraBaru);
 
     for (i = 0; i < jumlah; i++) {
-        if (strcmp(data[i].film, filmBaru) == 0 && data[i].kursi == kursiBaru) {
-            printf("Kursi %d untuk film %s sudah dipesan!\n", kursiBaru, filmBaru);
+        if (strcmp(data[i].kamera, kameraBaru) == 0 && data[i].status == 1) {
+            printf("Kamera %s sedang disewa!\n", kameraBaru);
             return;
         }
     }
 
-    strcpy(data[jumlah].film, filmBaru);
-    data[jumlah].kursi = kursiBaru;
-    printf("Harga        : ");
-    scanf("%d", &data[jumlah].harga);
+    strcpy(data[jumlah].kamera, kameraBaru);
+    printf("Lama sewa (hari)  : ");
+    scanf("%d", &data[jumlah].hari);
+    printf("Harga per hari    : ");
+    scanf("%d", &data[jumlah].hargaPerHari);
 
+    data[jumlah].total = data[jumlah].hari * data[jumlah].hargaPerHari;
+    data[jumlah].status = 1;
     data[jumlah].id = idBerikut;
     idBerikut++;
     jumlah++;
 
-    printf("Booking berhasil ditambahkan!\n");
+    printf("Penyewaan berhasil dicatat!\n");
 }
 
-void tampilBooking() {
+void tampilRental() {
     int i;
 
     if (jumlah == 0) {
@@ -67,14 +69,16 @@ void tampilBooking() {
         return;
     }
 
-    printf("\n%-4s %-15s %-15s %-6s %-8s\n", "ID", "Nama", "Film", "Kursi", "Harga");
-    printf("--------------------------------------------------\n");
+    printf("\n%-4s %-12s %-12s %-5s %-9s %-9s %-10s\n",
+           "ID", "Penyewa", "Kamera", "Hari", "Harga/hr", "Total", "Status");
+    printf("----------------------------------------------------------------\n");
     for (i = 0; i < jumlah; i++) {
-        printf("%-4d %-15s %-15s %-6d %-8d\n",
-               data[i].id, data[i].nama, data[i].film,
-               data[i].kursi, data[i].harga);
+        printf("%-4d %-12s %-12s %-5d %-9d %-9d %-10s\n",
+               data[i].id, data[i].penyewa, data[i].kamera,
+               data[i].hari, data[i].hargaPerHari, data[i].total,
+               data[i].status == 1 ? "Disewa" : "Kembali");
     }
-    printf("--------------------------------------------------\n");
+    printf("----------------------------------------------------------------\n");
     printf("Total data: %d\n", jumlah);
 }
 
@@ -85,43 +89,43 @@ void simpanFile() {
 void bacaFile() {
 }
 
-// BAGIAN Akbar 3 (sort + search)
-void urutkanHarga() {
+// BAGIAN Akbar (sort + search)
+void urutkanTotal() {
 }
 
-void cariNama() {
+void cariPenyewa() {
 }
 
-// BAGIAN Benaya 4 (update + delete)
-void ubahBooking() {
+// BAGIAN Benaya (update + delete)
+void ubahRental() {
 }
 
-void hapusBooking() {
+void hapusRental() {
 }
 
-// bagian main jangan diubah
+// MENU UTAMA (jangan diubah)
 int main() {
     int pilih;
     bacaFile();
     do {
-        printf("\n=== MINI CINEMA ===\n");
-        printf("1. Tambah booking\n");
-        printf("2. Lihat semua booking\n");
-        printf("3. Ubah booking\n");
-        printf("4. Hapus booking\n");
-        printf("5. Urutkan berdasarkan harga\n");
-        printf("6. Cari berdasarkan nama\n");
+        printf("\n=== RENTAL KAMERA ===\n");
+        printf("1. Tambah penyewaan\n");
+        printf("2. Lihat semua penyewaan\n");
+        printf("3. Ubah penyewaan\n");
+        printf("4. Hapus penyewaan\n");
+        printf("5. Urutkan berdasarkan total biaya\n");
+        printf("6. Cari berdasarkan nama penyewa\n");
         printf("0. Simpan dan keluar\n");
         printf("Pilih: ");
         scanf("%d", &pilih);
 
         switch (pilih) {
-            case 1: tambahBooking(); break;
-            case 2: tampilBooking(); break;
-            case 3: ubahBooking(); break;
-            case 4: hapusBooking(); break;
-            case 5: urutkanHarga(); break;
-            case 6: cariNama(); break;
+            case 1: tambahRental(); break;
+            case 2: tampilRental(); break;
+            case 3: ubahRental(); break;
+            case 4: hapusRental(); break;
+            case 5: urutkanTotal(); break;
+            case 6: cariPenyewa(); break;
             case 0: simpanFile(); printf("Sampai jumpa!\n"); break;
             default: printf("Pilihan tidak valid.\n");
         }
