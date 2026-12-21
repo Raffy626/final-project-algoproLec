@@ -24,6 +24,34 @@ void urutkanTotal();
 void cariPenyewa();
 void ubahRental();
 void hapusRental();
+void simpanFile() {
+    FILE *f = fopen("data.txt", "w");
+    if (f == NULL) {
+        printf("Gagal menyimpan file.\n");
+        return;
+    }
+    for (int i = 0; i < jumlah; i++) {
+        fprintf(f, "%d %s %s %d %d %d %d\n",
+                data[i].id, data[i].penyewa, data[i].kamera,
+                data[i].hari, data[i].hargaPerHari,
+                data[i].total, data[i].status);
+    }
+    fclose(f);
+}
+
+void bacaFile() {
+    FILE *f = fopen("data.txt", "r");
+    if (f == NULL) return;
+    jumlah = 0;
+    while (jumlah < MAX && fscanf(f, "%d %49s %49s %d %d %d %d",
+           &data[jumlah].id, data[jumlah].penyewa, data[jumlah].kamera,
+           &data[jumlah].hari, &data[jumlah].hargaPerHari,
+           &data[jumlah].total, &data[jumlah].status) == 7) {
+        jumlah++;
+    }
+    fclose(f);
+    idBerikut = (jumlah > 0) ? data[jumlah - 1].id + 1 : 1;
+}
 
 void tambahRental() {
     int i;
