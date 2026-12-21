@@ -110,13 +110,6 @@ void tampilRental() {
     printf("Total data: %d\n", jumlah);
 }
 
-// BAGIAN Angel (file processing)
-void simpanFile() {
-}
-
-void bacaFile() {
-}
-
 // BAGIAN Akbar (sort + search)
 void urutkanTotal() {
 }
