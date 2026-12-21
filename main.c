@@ -139,7 +139,130 @@ void tambahRental() {
 // Bagian Akbar
 // Bukti peminjaman dan pembayaran
 void cetakBukti(int i, int bayar) {
+    printf("\n==========================================\n");
+    printf("     BUKTI PEMINJAMAN & PEMBAYARAN\n");
+    printf("==========================================\n");
+    printf("No. Transaksi : %d\n", data[i].id);
+    printf("Nama penyewa  : %s\n", data[i].penyewa);
+    printf("Jaminan       : KTP (%s) - DITAHAN\n", data[i].noKtp);
+    printf("Kamera        : %s\n", data[i].kamera);
+    printf("Harga / hari  : Rp%d\n", data[i].hargaPerHari);
+    printf("Lama sewa     : %d hari\n", data[i].hari);
+    printf("------------------------------------------\n");
+    printf("Total sewa    : Rp%d\n", data[i].total);
+    printf("Uang dibayar  : Rp%d\n", bayar);
+    printf("Kembalian     : Rp%d\n", bayar - data[i].total);
+    printf("Status bayar  : LUNAS\n");
+    printf("------------------------------------------\n");
+    printf("Denda telat   : Rp%d / hari\n", data[i].hargaPerHari / 2);
+    printf("KTP dikembalikan saat kamera dikembalikan.\n");
+    printf("==========================================\n");
+}
 
+// Pengambilan kamera oleh penyewa (setelah bayar dan KTP diserahkan)
+void ambilKamera() {
+    int id, i, idx = -1, ok;
+
+    printf("Masukkan ID penyewaan (lihat di bukti): ");
+    scanf("%d", &id);
+    for (i = 0; i < jumlah; i++) {
+        if (data[i].id == id) {
+            idx = i;
+        }
+    }
+
+    if (idx == -1) {
+        printf("Data tidak ditemukan.\n");
+        return;
+    }
+    if (data[idx].status == 1) {
+        printf("Kamera sudah diambil sebelumnya.\n");
+        return;
+    }
+    if (data[idx].status == 0) {
+        printf("Penyewaan ini sudah selesai.\n");
+        return;
+    }
+
+    printf("Penyewa : %s\n", data[idx].penyewa);
+    printf("Kamera  : %s\n", data[idx].kamera);
+    printf("Pembayaran LUNAS, KTP ditahan.\n");
+    printf("Serahkan kamera ke penyewa? (1 = Ya, 0 = Tidak): ");
+    scanf("%d", &ok);
+    if (ok == 1) {
+        data[idx].status = 1;
+        printf("Kamera berhasil diserahkan. Selamat memotret!\n");
+    } else {
+        printf("Pengambilan dibatalkan.\n");
+    }
+}
+
+
+// Pengembalian kamera + sistem denda
+void kembalikanKamera() {
+    int id, i, idx = -1, telat, bayar;
+
+    printf("Masukkan ID penyewaan: ");
+    scanf("%d", &id);
+    for (i = 0; i < jumlah; i++) {
+        if (data[i].id == id) {
+            idx = i;
+        }
+    }
+
+    if (idx == -1) {
+        printf("Data tidak ditemukan.\n");
+        return;
+    }
+    if (data[idx].status == 2) {
+        printf("Kamera belum diambil, belum bisa dikembalikan.\n");
+        return;
+    }
+    if (data[idx].status == 0) {
+        printf("Penyewaan ini sudah selesai.\n");
+        return;
+    }
+
+    printf("Lama sewa : %d hari\n", data[idx].hari);
+    printf("Terlambat berapa hari? (0 jika tepat waktu): ");
+    scanf("%d", &telat);
+    if (telat < 0) {
+        telat = 0;
+    }
+
+    // denda = 50% harga sewa per hari keterlambatan
+    data[idx].denda = telat * (data[idx].hargaPerHari / 2);
+
+    if (data[idx].denda > 0) {
+        printf("Kamera terlambat %d hari.\n", telat);
+        printf("Denda: %d hari x Rp%d = Rp%d\n",
+               telat, data[idx].hargaPerHari / 2, data[idx].denda);
+        do {
+            printf("Uang pembayaran denda: ");
+            scanf("%d", &bayar);
+            if (bayar < data[idx].denda) {
+                printf("Uang kurang!\n");
+            }
+        } while (bayar < data[idx].denda);
+        printf("Denda lunas. Kembalian: Rp%d\n", bayar - data[idx].denda);
+    } else {
+        printf("Tepat waktu, tidak ada denda.\n");
+    }
+
+    data[idx].status = 0;
+    data[idx].ktpDitahan = 0;
+
+    printf("\n==========================================\n");
+    printf("          BUKTI PENGEMBALIAN\n");
+    printf("==========================================\n");
+    printf("No. Transaksi : %d\n", data[idx].id);
+    printf("Nama penyewa  : %s\n", data[idx].penyewa);
+    printf("Kamera        : %s\n", data[idx].kamera);
+    printf("Terlambat     : %d hari\n", telat);
+    printf("Denda         : Rp%d\n", data[idx].denda);
+    printf("KTP (%s) : DIKEMBALIKAN\n", data[idx].noKtp);
+    printf("==========================================\n");
+    printf("Terima kasih sudah menyewa!\n");
 }
 
 void tampilRental() {
@@ -175,9 +298,102 @@ void tampilRental() {
 // Petunjuk: tampilkan hasil dengan tampilRental() / format tabel yang sama.
 // Status: 0 = Kembali, 1 = Disewa, 2 = Menunggu diambil
 void urutkanTotal() {
+        struct Rental asli[MAX];
+    struct Rental temp;
+    int i, j, pilihan, c;
+
+    if (jumlah == 0) {
+        printf("Belum ada data.\n");
+        return;
+    }
+
+    printf("Urutkan total (1 = Terkecil, 2 = Terbesar): ");
+    if (scanf("%d", &pilihan) != 1) {
+        pilihan = 0;
+    }
+    while ((c = getchar()) != '\n' && c != EOF);   // bersihkan sisa input
+
+    if (pilihan != 1 && pilihan != 2) {
+        printf("Pilihan tidak valid.\n");
+        return;
+    }
+
+    // simpan urutan asli
+    for (i = 0; i < jumlah; i++) {
+        asli[i] = data[i];
+    }
+
+    // bubble sort berdasarkan total biaya
+    for (i = 0; i < jumlah - 1; i++) {
+        for (j = 0; j < jumlah - 1 - i; j++) {
+            if ((pilihan == 1 && data[j].total > data[j + 1].total) ||
+                (pilihan == 2 && data[j].total < data[j + 1].total)) {
+                temp = data[j];
+                data[j] = data[j + 1];
+                data[j + 1] = temp;
+            }
+        }
+    }
+
+    tampilRental();
+
+    // kembalikan ke urutan asli
+    for (i = 0; i < jumlah; i++) {
+        data[i] = asli[i];
+    }
+
 }
 
 void cariPenyewa() {
+     struct Rental asli[MAX];
+    char cari[50], nama[50];
+    int i, j, c;
+    int ketemu = 0;
+    int total = jumlah;
+
+    if (jumlah == 0) {
+        printf("Belum ada data.\n");
+        return;
+    }
+
+    printf("Nama penyewa yang dicari: ");
+    scanf("%49s", cari);
+    while ((c = getchar()) != '\n' && c != EOF);   // bersihkan sisa input
+
+    // ubah ke huruf kecil
+    for (j = 0; cari[j] != '\0'; j++) {
+        if (cari[j] >= 'A' && cari[j] <= 'Z') cari[j] += 32;
+    }
+
+    // simpan data asli
+    for (i = 0; i < total; i++) {
+        asli[i] = data[i];
+    }
+
+    // sequential search, hasil yang cocok dikumpulkan di depan
+    for (i = 0; i < total; i++) {
+        strcpy(nama, asli[i].penyewa);
+        for (j = 0; nama[j] != '\0'; j++) {
+            if (nama[j] >= 'A' && nama[j] <= 'Z') nama[j] += 32;
+        }
+        if (strstr(nama, cari) != NULL) {
+            data[ketemu] = asli[i];
+            ketemu++;
+        }
+    }
+
+    if (ketemu == 0) {
+        printf("Penyewa tidak ditemukan.\n");
+    } else {
+        jumlah = ketemu;
+        tampilRental();   // "Total data" = jumlah hasil pencarian
+    }
+
+    // kembalikan data asli
+    for (i = 0; i < total; i++) {
+        data[i] = asli[i];
+    }
+    jumlah = total;
 }
 
 // BAGIAN Benaya (update + delete)
