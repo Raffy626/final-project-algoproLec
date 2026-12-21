@@ -399,6 +399,7 @@ void cariPenyewa() {
 // BAGIAN Benaya (update + delete)
 // field baru di struct Rental -> noKtp, ktpDitahan, denda.
 // Data dengan status 1 atau 2 masih berjalan (KTP masih ditahan).
+//Bagian Benaya.
 void ubahRental() {
     int id, i, idx = -1, pilih, tambah, biaya, bayar;
 
@@ -409,7 +410,11 @@ void ubahRental() {
 
     tampilRental();
     printf("Masukkan ID penyewaan yang diubah: ");
-    scanf("%d", &id);
+    if (scanf("%d", &id) != 1) {
+        printf("Input tidak valid.\n");
+        { int c; while ((c = getchar()) != '\n' && c != EOF); }
+        return;
+    }
     for (i = 0; i < jumlah; i++) {
         if (data[i].id == id) {
             idx = i;
@@ -433,11 +438,11 @@ void ubahRental() {
 
     if (pilih == 1) {
         printf("Nama penyewa baru : ");
-        scanf("%s", data[idx].penyewa);
+        scanf("%49s", data[idx].penyewa);
         printf("Nama penyewa berhasil diubah.\n");
     } else if (pilih == 2) {
         printf("Nomor KTP baru    : ");
-        scanf("%s", data[idx].noKtp);
+        scanf("%19s", data[idx].noKtp);
         printf("Nomor KTP berhasil diubah.\n");
     } else if (pilih == 3) {
         if (data[idx].status != 1) {
@@ -473,6 +478,7 @@ void ubahRental() {
     }
 }
 
+//Bagian Benaya.
 void hapusRental() {
     int id, i, idx = -1, yakin;
 
@@ -483,7 +489,11 @@ void hapusRental() {
 
     tampilRental();
     printf("Masukkan ID penyewaan yang dihapus: ");
-    scanf("%d", &id);
+    if (scanf("%d", &id) != 1) {
+        printf("Input tidak valid.\n");
+        { int c; while ((c = getchar()) != '\n' && c != EOF); }
+        return;
+    }
     for (i = 0; i < jumlah; i++) {
         if (data[i].id == id) {
             idx = i;
@@ -516,6 +526,7 @@ void hapusRental() {
 }
 
 // ini jangan diubah ges
+//Bagian Benaya.
 int main() {
     int pilih;
     bacaFile();
