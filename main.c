@@ -124,7 +124,7 @@ void tambahRental() {
         }
     } while (bayar < data[jumlah].total);
 
-    data[jumlah].status = 2;       // lunas, menunggu kamera diambil
+    data[jumlah].status = 2;
     data[jumlah].ktpDitahan = 1;
     data[jumlah].denda = 0;
     data[jumlah].id = idBerikut;
@@ -400,9 +400,119 @@ void cariPenyewa() {
 // field baru di struct Rental -> noKtp, ktpDitahan, denda.
 // Data dengan status 1 atau 2 masih berjalan (KTP masih ditahan).
 void ubahRental() {
+    int id, i, idx = -1, pilih, tambah, biaya, bayar;
+
+    if (jumlah == 0) {
+        printf("Belum ada data.\n");
+        return;
+    }
+
+    tampilRental();
+    printf("Masukkan ID penyewaan yang diubah: ");
+    scanf("%d", &id);
+    for (i = 0; i < jumlah; i++) {
+        if (data[i].id == id) {
+            idx = i;
+        }
+    }
+
+    if (idx == -1) {
+        printf("Data tidak ditemukan.\n");
+        return;
+    }
+    if (data[idx].status == 0) {
+        printf("Penyewaan sudah selesai, data tidak bisa diubah.\n");
+        return;
+    }
+
+    printf("\n1. Ubah nama penyewa\n");
+    printf("2. Ubah nomor KTP\n");
+    printf("3. Perpanjang sewa\n");
+    printf("Pilih: ");
+    scanf("%d", &pilih);
+
+    if (pilih == 1) {
+        printf("Nama penyewa baru : ");
+        scanf("%s", data[idx].penyewa);
+        printf("Nama penyewa berhasil diubah.\n");
+    } else if (pilih == 2) {
+        printf("Nomor KTP baru    : ");
+        scanf("%s", data[idx].noKtp);
+        printf("Nomor KTP berhasil diubah.\n");
+    } else if (pilih == 3) {
+        if (data[idx].status != 1) {
+            printf("Perpanjangan hanya bisa untuk kamera yang sudah diambil.\n");
+            return;
+        }
+        printf("Tambah berapa hari: ");
+        scanf("%d", &tambah);
+        if (tambah <= 0) {
+            printf("Jumlah hari tidak valid.\n");
+            return;
+        }
+        biaya = tambah * data[idx].hargaPerHari;
+        printf("Biaya tambahan    : Rp%d\n", biaya);
+        do {
+            printf("Uang pembayaran (0 = batal): ");
+            scanf("%d", &bayar);
+            if (bayar == 0) {
+                printf("Perpanjangan dibatalkan.\n");
+                return;
+            }
+            if (bayar < biaya) {
+                printf("Uang kurang!\n");
+            }
+        } while (bayar < biaya);
+
+        data[idx].hari = data[idx].hari + tambah;
+        data[idx].total = data[idx].total + biaya;
+        printf("Sewa diperpanjang menjadi %d hari. Kembalian: Rp%d\n",
+               data[idx].hari, bayar - biaya);
+    } else {
+        printf("Pilihan tidak valid.\n");
+    }
 }
 
 void hapusRental() {
+    int id, i, idx = -1, yakin;
+
+    if (jumlah == 0) {
+        printf("Belum ada data.\n");
+        return;
+    }
+
+    tampilRental();
+    printf("Masukkan ID penyewaan yang dihapus: ");
+    scanf("%d", &id);
+    for (i = 0; i < jumlah; i++) {
+        if (data[i].id == id) {
+            idx = i;
+        }
+    }
+
+    if (idx == -1) {
+        printf("Data tidak ditemukan.\n");
+        return;
+    }
+    // data yang masih berjalan (KTP masih ditahan) tidak boleh dihapus
+    if (data[idx].status != 0) {
+        printf("Penyewaan masih berjalan, selesaikan pengembalian dulu.\n");
+        return;
+    }
+
+    printf("Yakin hapus data %s - %s? (1 = Ya, 0 = Tidak): ",
+           data[idx].penyewa, data[idx].kamera);
+    scanf("%d", &yakin);
+    if (yakin != 1) {
+        printf("Penghapusan dibatalkan.\n");
+        return;
+    }
+
+    for (i = idx; i < jumlah - 1; i++) {
+        data[i] = data[i + 1];
+    }
+    jumlah--;
+    printf("Data berhasil dihapus.\n");
 }
 
 // ini jangan diubah ges
